@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "PowerShell(.\\\\gradlew.bat :core:compileKotlin --console=plain)"
+      "WebSearch",
+      "Bash(rtk gradlew *)",
+      "Bash(rtk ls *)",
+      "Bash(yes)",
+      "Bash(\"C:/Android/Sdk/cmdline-tools/latest/bin/sdkmanager.bat\" \"platforms;android-36\")",
+      "Bash(rtk read *)",
+      "Bash(rtk find *)"
     ]
   }
 }
