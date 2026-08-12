@@ -1,10 +1,12 @@
 package io.github.ages
 
-import com.badlogic.gdx.Game
+import ktx.app.KtxGame
+import ktx.app.KtxScreen
 
-/** [com.badlogic.gdx.ApplicationListener] implementation shared by all platforms.  */
-class Main : Game() {
+class Main : KtxGame<KtxScreen>() {
     override fun create() {
-        setScreen(FirstScreen())
+        addScreen(FirstScreen(this))
+        addScreen(ConfigScreen(this))
+        setScreen<FirstScreen>()
     }
 }
