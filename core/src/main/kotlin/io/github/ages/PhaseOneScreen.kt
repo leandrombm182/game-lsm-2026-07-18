@@ -31,8 +31,10 @@ class PhaseOneScreen(private val game: Main) : KtxScreen {
     override fun show() {
         logger.info { "Starting Phase One (mock) Screen" }
         resize(Gdx.graphics.width, Gdx.graphics.height)
-        val frames = VictorSpriteSheet.load()
-        player = Player(frames, startX = 80f, startY = groundY)
+        if (player == null) {
+            val frames = VictorSpriteSheet.load()
+            player = Player(frames, startX = 80f, startY = groundY)
+        }
     }
 
     override fun resize(width: Int, height: Int) {
@@ -65,11 +67,16 @@ class PhaseOneScreen(private val game: Main) : KtxScreen {
         val frame = currentPlayer.currentFrame()
         val frameHeight = 140f
         val frameWidth = if (frame.regionHeight > 0) frameHeight * frame.regionWidth / frame.regionHeight else frameHeight
+        currentPlayer.position.x = currentPlayer.position.x.coerceIn(0f, (screenWidth - frameWidth).coerceAtLeast(0f))
         batch.draw(frame, currentPlayer.position.x, currentPlayer.position.y, frameWidth, frameHeight)
         batch.end()
     }
 
     private fun handleInput(delta: Float) {
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            game.setScreen<FirstScreen>()
+            return
+        }
         val upHeld = Gdx.input.isKeyPressed(Input.Keys.UP)
         val downHeld = Gdx.input.isKeyPressed(Input.Keys.DOWN)
         val shiftPressed = Gdx.input.isKeyPressed(Input.Keys.SHIFT_LEFT) ||

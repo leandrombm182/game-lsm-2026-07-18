@@ -33,8 +33,9 @@ data class FractionalCell(
 object VictorSpriteSheet {
 
     private const val SHEET_PATH = "sprite_sheet/persons/victor.jpg"
-    private const val MIN_BLOB_AREA = 400 // pixels; filters out printed text labels
+    private const val MIN_BLOB_AREA = 4000 // pixels; filters out printed text labels
     private const val COLOR_TOLERANCE = 24
+    private const val LUMINANCE_THRESHOLD = 150
 
     val CELLS: List<FractionalCell> = listOf(
         FractionalCell(Movement.STAND, 0.00f, 0.000f, 0.25f, 0.285f),
@@ -62,6 +63,11 @@ object VictorSpriteSheet {
             abs(b - referenceB) <= tolerance
     }
 
+    internal fun isForegroundByLuminance(r: Int, g: Int, b: Int, threshold: Int): Boolean {
+        val luminance = (299 * r + 587 * g + 114 * b) / 1000
+        return luminance < threshold
+    }
+
     internal fun cellToPixelRect(cell: FractionalCell, sheetWidth: Int, sheetHeight: Int): PixelRect {
         val minX = (cell.xFrac * sheetWidth).toInt()
         val minY = (cell.yFrac * sheetHeight).toInt()
@@ -77,26 +83,26 @@ object VictorSpriteSheet {
         }
         val pixmap = Pixmap(file)
 
-        val referencePixel = pixmap.getPixel(0, 0)
-        val referenceR = (referencePixel ushr 24) and 0xff
-        val referenceG = (referencePixel ushr 16) and 0xff
-        val referenceB = (referencePixel ushr 8) and 0xff
-
         val result = mutableMapOf<Movement, List<TextureRegion>>()
 
         for (cell in CELLS) {
             val cellRect = cellToPixelRect(cell, pixmap.width, pixmap.height)
+            val foreground = BooleanArray(cellRect.width * cellRect.height)
+            for (y in 0 until cellRect.height) {
+                for (x in 0 until cellRect.width) {
+                    val pixel = pixmap.getPixel(cellRect.minX + x, cellRect.minY + y)
+                    val r = (pixel ushr 24) and 0xff
+                    val g = (pixel ushr 16) and 0xff
+                    val b = (pixel ushr 8) and 0xff
+                    foreground[y * cellRect.width + x] = isForegroundByLuminance(r, g, b, LUMINANCE_THRESHOLD)
+                }
+            }
+
             val blobs = BlobDetector.findBlobs(
                 width = cellRect.width,
                 height = cellRect.height,
                 minBlobArea = MIN_BLOB_AREA
-            ) { x, y ->
-                val pixel = pixmap.getPixel(cellRect.minX + x, cellRect.minY + y)
-                val r = (pixel ushr 24) and 0xff
-                val g = (pixel ushr 16) and 0xff
-                val b = (pixel ushr 8) and 0xff
-                !isBackgroundColor(r, g, b, referenceR, referenceG, referenceB, COLOR_TOLERANCE)
-            }
+            ) { x, y -> foreground[y * cellRect.width + x] }
 
             val frames = blobs.map { blob ->
                 TextureRegion(
