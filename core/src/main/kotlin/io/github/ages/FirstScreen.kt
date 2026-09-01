@@ -337,6 +337,11 @@ class FirstScreen(private val game: Main) : KtxScreen {
     override fun hide() {
     }
 
+    /** Para a musica do menu; usado quando a StoryScreen inicia o jogo. */
+    fun stopMusic() {
+        music?.stop()
+    }
+
     override fun dispose() {
         shapes.dispose()
         batch.dispose()

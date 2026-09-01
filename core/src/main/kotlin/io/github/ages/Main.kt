@@ -8,6 +8,7 @@ class Main : KtxGame<KtxScreen>() {
         addScreen(FirstScreen(this))
         addScreen(ConfigScreen(this))
         addScreen(StoryScreen(this))
+        addScreen(PhaseOneScreen(this))
         setScreen<FirstScreen>()
     }
 }
