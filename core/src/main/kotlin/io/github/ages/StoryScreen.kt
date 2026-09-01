@@ -16,6 +16,9 @@ import ktx.log.logger
 
 private val logger = logger<StoryScreen>()
 
+internal fun nextButtonLabel(currentSlideIndex: Int, lastSlideIndex: Int): String =
+    if (currentSlideIndex >= lastSlideIndex) "Iniciar o Jogo" else "Avançar"
+
 /**
  * Tela de narrativa do jogo que apresenta o roteiro de "A Ordem dos Dez" utilizando
  * imagens de mock procedimentais (desenhadas dinamicamente com ShapeRenderer)
@@ -644,7 +647,7 @@ class StoryScreen(private val game: Main) : KtxScreen {
             drawButtonLabel("Anterior", prevButton)
         }
 
-        val nextLabel = if (currentSlideIndex == slides.size - 1) "Concluir" else "Avançar"
+        val nextLabel = nextButtonLabel(currentSlideIndex, slides.size - 1)
         drawButtonLabel(nextLabel, nextButton)
 
         batch.end()
@@ -676,8 +679,9 @@ class StoryScreen(private val game: Main) : KtxScreen {
                 if (currentSlideIndex < slides.size - 1) {
                     currentSlideIndex++
                 } else {
-                    // Chegou ao fim do prologo: retorna para a tela inicial
-                    game.setScreen<FirstScreen>()
+                    // Chegou ao fim do prologo: para a musica do menu e inicia o jogo
+                    game.getScreen<FirstScreen>().stopMusic()
+                    game.setScreen<PhaseOneScreen>()
                 }
             }
         }
