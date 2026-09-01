@@ -7,6 +7,7 @@ class Main : KtxGame<KtxScreen>() {
     override fun create() {
         addScreen(FirstScreen(this))
         addScreen(ConfigScreen(this))
+        addScreen(StoryScreen(this))
         setScreen<FirstScreen>()
     }
 }

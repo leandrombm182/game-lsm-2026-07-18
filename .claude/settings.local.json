@@ -7,7 +7,14 @@
       "Bash(yes)",
       "Bash(\"C:/Android/Sdk/cmdline-tools/latest/bin/sdkmanager.bat\" \"platforms;android-36\")",
       "Bash(rtk read *)",
-      "Bash(rtk find *)"
+      "Bash(rtk find *)",
+      "Bash(python -c \"import PIL; print\\('PIL', PIL.__version__\\)\")",
+      "Bash(magick -version)",
+      "Bash(timeout 45 ./gradlew :lwjgl3:run)",
+      "Bash(timeout 60 ./gradlew :lwjgl3:run)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(rtk git *)"
     ]
   }
 }
